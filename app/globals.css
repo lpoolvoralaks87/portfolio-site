@@ -14,6 +14,16 @@
   --font-mono: var(--font-dm-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -35,4 +45,85 @@ summary,
     )
     3 2,
     auto;
+}
+
+/* Music notes drifting from the girl's headphones on the name badge. */
+.music-note {
+  opacity: 0;
+  animation: music-note 3.3s ease-out infinite;
+}
+
+@keyframes music-note {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-8deg) scale(0.7);
+  }
+  15% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.55), calc(var(--dy) * 0.5)) rotate(10deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(-6deg) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-note {
+    animation: none;
+  }
+  .music-note {
+    opacity: 0.9;
+  }
+}
+
+/* ---- Paper background (see components/PaperBackground.tsx) ---- */
+.paper-bg {
+  --mx: 50vw;
+  --my: 40vh;
+  --px: 0px;
+  --py: 0px;
+  --lit: 0;
+  background-color: #ede9e2;
+}
+
+.paper-base,
+.paper-lit {
+  position: absolute;
+  inset: -24px; /* bleed so the parallax never shows an edge */
+  background-image: url("/paper-tile-2.jpg");
+  background-size: 707px auto; /* the tile is 2x2 mirrored, so this is seamless */
+  background-position: var(--px) var(--py);
+}
+
+.paper-lit {
+  filter: contrast(2.2) brightness(0.93) saturate(1.3);
+  opacity: var(--lit);
+  transition: opacity 0.5s ease;
+  -webkit-mask-image: radial-gradient(
+    circle 230px at calc(var(--mx) + 24px) calc(var(--my) + 24px),
+    #000 0%,
+    rgba(0, 0, 0, 0.55) 45%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle 230px at calc(var(--mx) + 24px) calc(var(--my) + 24px),
+    #000 0%,
+    rgba(0, 0, 0, 0.55) 45%,
+    transparent 100%
+  );
+}
+
+.paper-glow {
+  position: absolute;
+  inset: 0;
+  opacity: var(--lit);
+  transition: opacity 0.5s ease;
+  background: radial-gradient(
+    circle 340px at var(--mx) var(--my),
+    rgba(255, 250, 238, 0.55),
+    rgba(255, 250, 238, 0) 70%
+  );
 }

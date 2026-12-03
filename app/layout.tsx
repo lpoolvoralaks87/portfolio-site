@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Inter, Caveat, DM_Mono } from "next/font/google";
 import "./globals.css";
+import PaperBackground from "@/components/PaperBackground";
 
 const playfairDisplay = Playfair_Display({
   variable: "--font-playfair",
@@ -36,7 +37,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${playfairDisplay.variable} ${inter.variable} ${caveat.variable} ${dmMono.variable} h-full scroll-smooth antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <PaperBackground />
+        {children}
+      </body>
     </html>
   );
 }

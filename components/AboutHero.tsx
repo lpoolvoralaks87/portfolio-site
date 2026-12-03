@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import AboutIllustration from "./AboutIllustration";
+import HeroPass from "./HeroPass";
 import Squiggle from "./Squiggle";
 import HandDrawnOval from "./HandDrawnOval";
 import CrayonQuestionMark from "./CrayonQuestionMark";
@@ -33,7 +33,7 @@ export default function AboutHero() {
   }, []);
 
   return (
-    <section className="w-full bg-[#EDE9E2] text-[#171412]">
+    <section id="home" className="w-full overflow-x-clip text-[#171412]">
       <nav className="grid grid-cols-3 items-center gap-2 px-4 py-6 sm:px-6 sm:py-8 md:px-12 md:py-10">
         <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.07em] text-[#171412]/80 sm:gap-6 sm:text-xs sm:tracking-[0.12em]">
           <Link
@@ -49,6 +49,12 @@ export default function AboutHero() {
               About
             </span>
           </span>
+          <Link
+            href="#contact"
+            className="hidden uppercase transition-colors hover:text-[#171412] sm:inline"
+          >
+            Hello
+          </Link>
         </div>
 
         <div className="justify-self-center text-center">
@@ -68,8 +74,8 @@ export default function AboutHero() {
       </nav>
 
       <div className="grid grid-cols-1 items-center gap-12 px-6 pb-20 pt-4 md:grid-cols-[45%_55%] md:gap-8 md:px-12 md:pb-32 md:pt-8">
-        <div className="order-2 flex justify-center md:order-1 md:justify-start">
-          <AboutIllustration className="max-w-[320px] md:max-w-[520px]" />
+        <div className="order-2 flex justify-center md:order-1">
+          <HeroPass />
         </div>
 
         <div className="order-1 md:order-2">
@@ -119,7 +125,7 @@ export default function AboutHero() {
 
           <p className="mt-10 max-w-[500px] font-sans text-base leading-relaxed text-[#171412]/65">
             I&apos;m a student at Claremont McKenna College
-            studying Economics and data science interested in finance, startups, and strategy work. Thanks for being here!
+            studying Economics and data science. I&apos;m interested in finance, design, startups, and strategy work. Thanks for being here!
           </p>
         </div>
       </div>
