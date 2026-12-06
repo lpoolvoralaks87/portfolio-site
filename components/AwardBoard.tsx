@@ -102,7 +102,7 @@ function AwardTicket({ award, tilt, boardRef, resetKey, nextZ, onMoved }: Ticket
   const wrapRef = useRef<HTMLDivElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
   const swingRef = useRef<HTMLDivElement>(null);
-  const swing = useRef({ a: 0, v: 0, raf: 0, running: false });
+  const swing = useRef({ a: 0, v: 0, raf: 0, running: false, calm: false });
   const lastDragEnd = useRef(0);
   const drag = useRef({
     active: false,
@@ -126,7 +126,9 @@ function AwardTicket({ award, tilt, boardRef, resetKey, nextZ, onMoved }: Ticket
     const tick = (now: number) => {
       const dt = Math.min((now - last) / 16.67, 3);
       last = now;
-      s.v += (-0.022 * s.a - 0.02 * s.v) * dt; // spring back + air drag
+      const k = s.calm ? 0.12 : 0.022;
+      const drag = s.calm ? 0.35 : 0.055;
+      s.v += (-k * s.a - drag * s.v) * dt; // spring back + air drag
       s.a = Math.max(-0.45, Math.min(0.45, s.a + s.v * dt));
       const el = swingRef.current;
       if (Math.abs(s.a) < 0.0006 && Math.abs(s.v) < 0.0006) {
@@ -144,7 +146,8 @@ function AwardTicket({ award, tilt, boardRef, resetKey, nextZ, onMoved }: Ticket
   const nudge = (impulse: number) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const s = swing.current;
-    s.v = Math.max(-0.06, Math.min(0.06, s.v + impulse));
+    if (s.calm) return;
+    s.v = Math.max(-0.03, Math.min(0.03, s.v + impulse));
     runSwing();
   };
   useEffect(() => {
@@ -187,6 +190,8 @@ function AwardTicket({ award, tilt, boardRef, resetKey, nextZ, onMoved }: Ticket
       h: r.height,
     };
     el.setPointerCapture(e.pointerId);
+    swing.current.calm = true; // hold still while pressed so it is easy to read
+    runSwing();
     setZ(nextZ());
   };
 
@@ -198,7 +203,7 @@ function AwardTicket({ award, tilt, boardRef, resetKey, nextZ, onMoved }: Ticket
       d.moved = Math.max(d.moved, Math.hypot(dx, dy));
       if (d.moved < 6) return;
       setDragging(true);
-      nudge(e.movementX * 0.0007);
+      nudge(e.movementX * 0.0004);
       let nx = d.ox + dx;
       let ny = d.oy + dy;
       // keep the ticket on the board and on screen
@@ -214,10 +219,14 @@ function AwardTicket({ award, tilt, boardRef, resetKey, nextZ, onMoved }: Ticket
     }
     // hover tilt (mouse only)
     if (e.pointerType !== "mouse") return;
-    nudge(e.movementX * 0.0009);
+    if (!flipped && Math.abs(e.movementX) > 2) nudge(e.movementX * 0.00032);
     const el = tiltRef.current;
     const wrap = wrapRef.current;
     if (!el || !wrap) return;
+    if (flipped) {
+      el.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg)";
+      return;
+    }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const r = wrap.getBoundingClientRect();
     const px = (e.clientX - r.left) / r.width;
@@ -243,6 +252,7 @@ function AwardTicket({ award, tilt, boardRef, resetKey, nextZ, onMoved }: Ticket
   };
 
   const resetTilt = () => {
+    swing.current.calm = false; // free to swing again once the mouse leaves
     const el = tiltRef.current;
     if (!el) return;
     el.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg)";
@@ -250,8 +260,9 @@ function AwardTicket({ award, tilt, boardRef, resetKey, nextZ, onMoved }: Ticket
   };
 
   const flip = () => {
+    swing.current.calm = true;
+    runSwing();
     setFlipped((f) => !f);
-    nudge((Math.random() < 0.5 ? -1 : 1) * 0.035);
   };
 
   return (
