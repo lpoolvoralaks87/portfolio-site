@@ -19,134 +19,22 @@ export type AwardEntry = {
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const TILTS = [-2.2, 1.6, -1.2, 2, -1.6];
 
-/** Counts a number up from 0 the first time it scrolls into view. */
-function useCountUp(target: number, duration = 1400) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [value, setValue] = useState(target);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let raf = 0;
-    let started = false;
-    const start = () => {
-      started = true;
-      const t0 = performance.now();
-      const tick = (now: number) => {
-        const k = Math.min((now - t0) / duration, 1);
-        setValue(Math.round(target * (1 - Math.pow(1 - k, 3))));
-        if (k < 1) raf = requestAnimationFrame(tick);
-      };
-      raf = requestAnimationFrame(tick);
-    };
-    const hide = setTimeout(() => setValue(0), 0);
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !started) {
-          start();
-          io.disconnect();
-        }
-      },
-      { threshold: 0.6 },
-    );
-    io.observe(el);
-    return () => {
-      clearTimeout(hide);
-      io.disconnect();
-      cancelAnimationFrame(raf);
-    };
-  }, [target, duration]);
-
-  return { ref, value };
-}
-
-/** Adds up every "$1,000"-style amount mentioned in the prize lines. */
-function totalPrize(awards: AwardEntry[]) {
-  let sum = 0;
-  for (const a of awards) {
-    const m = a.prize?.match(/\$([\d,]+)/);
-    if (m) sum += Number(m[1].replace(/,/g, ""));
-  }
-  return sum;
-}
-
 /**
- * Recognitions as a pile of paper tickets on the desk. Drag them around,
- * click one to flip it over for the story, and watch it tilt toward your mouse.
- * A tally up top counts the prize money and works as a filter: hover a medal
- * to spotlight those tickets, click it to keep them lit.
+ * Recognitions as paper tickets hanging from nails. Brush past one and it
+ * swings on its string, drag them around, click one to flip it over for the
+ * story, and watch it tilt toward your mouse.
  */
 export default function AwardBoard({ awards }: { awards: AwardEntry[] }) {
   const boardRef = useRef<HTMLDivElement>(null);
   const zRef = useRef(10);
   const [resetKey, setResetKey] = useState(0);
   const [moved, setMoved] = useState(false);
-  const [locked, setLocked] = useState<string | null>(null);
-  const [peek, setPeek] = useState<string | null>(null);
-  const active = peek ?? locked;
-
-  const total = totalPrize(awards);
-  const { ref: totalRef, value: totalValue } = useCountUp(total);
-  const medals = Array.from(
-    awards.reduce((m, a) => m.set(a.badge, (m.get(a.badge) ?? 0) + 1), new Map<string, number>()),
-  );
 
   return (
     <>
-      <Reveal delay={100}>
-        <div className="mt-10 flex flex-wrap items-end gap-x-12 gap-y-6">
-          <div>
-            <p className="font-serif text-6xl leading-none text-[#171412] md:text-7xl">
-              $<span ref={totalRef}>{totalValue.toLocaleString("en-US")}</span>
-              <span className="text-[#C1362B]">+</span>
-            </p>
-            <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#171412]/50">
-              in prize money
-            </p>
-          </div>
-          <div
-            className="flex flex-wrap gap-3"
-            role="group"
-            aria-label="Filter recognitions by result"
-            onPointerLeave={() => setPeek(null)}
-          >
-            {medals.map(([badge, count]) => {
-              const on = locked === badge;
-              return (
-                <button
-                  key={badge}
-                  type="button"
-                  aria-pressed={on}
-                  onPointerEnter={(e) => e.pointerType === "mouse" && setPeek(badge)}
-                  onFocus={() => setPeek(badge)}
-                  onBlur={() => setPeek(null)}
-                  onClick={() => setLocked(on ? null : badge)}
-                  className={`group relative flex items-center gap-2 rounded-full border px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] outline-none transition-all duration-300 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-[#C1362B] ${
-                    on
-                      ? "border-[#C1362B] bg-[#C1362B] text-[#fbf9f5]"
-                      : "border-[#171412]/25 bg-[#fbf9f5]/60 text-[#171412]/75 hover:border-[#C1362B]"
-                  }`}
-                >
-                  {badge}
-                  <span
-                    className={`rounded-full px-1.5 py-px text-[10px] ${
-                      on ? "bg-[#fbf9f5]/25" : "bg-[#171412]/10"
-                    }`}
-                  >
-                    ×{count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </Reveal>
-
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#171412]/50">
-          <span className="hidden md:inline">Drag them around · </span>click to flip
-          <span className="hidden md:inline"> · pick a medal to spotlight</span>
+          <span className="hidden md:inline">Brush past them · drag them around · </span>click to flip
         </p>
         <button
           type="button"
@@ -171,7 +59,7 @@ export default function AwardBoard({ awards }: { awards: AwardEntry[] }) {
 
       <div
         ref={boardRef}
-        className="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-12"
+        className="mt-14 flex flex-wrap justify-center gap-x-8 gap-y-20"
       >
         {awards.map((award, i) => (
           <Reveal
@@ -183,7 +71,6 @@ export default function AwardBoard({ awards }: { awards: AwardEntry[] }) {
               award={award}
               tilt={TILTS[i % TILTS.length]}
               boardRef={boardRef}
-              dim={active !== null && active !== award.badge}
               resetKey={resetKey}
               nextZ={() => {
                 zRef.current = Math.min(zRef.current + 1, 40);
@@ -202,19 +89,20 @@ type TicketProps = {
   award: AwardEntry;
   tilt: number;
   boardRef: RefObject<HTMLDivElement | null>;
-  dim: boolean;
   resetKey: number;
   nextZ: () => number;
   onMoved: () => void;
 };
 
-function AwardTicket({ award, tilt, boardRef, dim, resetKey, nextZ, onMoved }: TicketProps) {
+function AwardTicket({ award, tilt, boardRef, resetKey, nextZ, onMoved }: TicketProps) {
   const [flipped, setFlipped] = useState(false);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
   const [z, setZ] = useState(1);
   const wrapRef = useRef<HTMLDivElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
+  const swingRef = useRef<HTMLDivElement>(null);
+  const swing = useRef({ a: 0, v: 0, raf: 0, running: false });
   const lastDragEnd = useRef(0);
   const drag = useRef({
     active: false,
@@ -228,6 +116,41 @@ function AwardTicket({ award, tilt, boardRef, dim, resetKey, nextZ, onMoved }: T
     w: 0,
     h: 0,
   });
+
+  // Pendulum: the ticket hangs from a nail above it and swings on its string.
+  const runSwing = () => {
+    const s = swing.current;
+    if (s.running) return;
+    s.running = true;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min((now - last) / 16.67, 3);
+      last = now;
+      s.v += (-0.022 * s.a - 0.02 * s.v) * dt; // spring back + air drag
+      s.a = Math.max(-0.45, Math.min(0.45, s.a + s.v * dt));
+      const el = swingRef.current;
+      if (Math.abs(s.a) < 0.0006 && Math.abs(s.v) < 0.0006) {
+        s.a = 0;
+        s.v = 0;
+        s.running = false;
+        if (el) el.style.transform = "rotate(0rad)";
+        return;
+      }
+      if (el) el.style.transform = `rotate(${s.a.toFixed(4)}rad)`;
+      s.raf = requestAnimationFrame(tick);
+    };
+    s.raf = requestAnimationFrame(tick);
+  };
+  const nudge = (impulse: number) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const s = swing.current;
+    s.v = Math.max(-0.06, Math.min(0.06, s.v + impulse));
+    runSwing();
+  };
+  useEffect(() => {
+    const s = swing.current;
+    return () => cancelAnimationFrame(s.raf);
+  }, []);
 
   // "Tidy up" sends every ticket back to its spot
   const firstRun = useRef(true);
@@ -275,6 +198,7 @@ function AwardTicket({ award, tilt, boardRef, dim, resetKey, nextZ, onMoved }: T
       d.moved = Math.max(d.moved, Math.hypot(dx, dy));
       if (d.moved < 6) return;
       setDragging(true);
+      nudge(e.movementX * 0.0007);
       let nx = d.ox + dx;
       let ny = d.oy + dy;
       // keep the ticket on the board and on screen
@@ -290,6 +214,7 @@ function AwardTicket({ award, tilt, boardRef, dim, resetKey, nextZ, onMoved }: T
     }
     // hover tilt (mouse only)
     if (e.pointerType !== "mouse") return;
+    nudge(e.movementX * 0.0009);
     const el = tiltRef.current;
     const wrap = wrapRef.current;
     if (!el || !wrap) return;
@@ -324,7 +249,10 @@ function AwardTicket({ award, tilt, boardRef, dim, resetKey, nextZ, onMoved }: T
     el.style.setProperty("--glare", "0");
   };
 
-  const flip = () => setFlipped((f) => !f);
+  const flip = () => {
+    setFlipped((f) => !f);
+    nudge((Math.random() < 0.5 ? -1 : 1) * 0.035);
+  };
 
   return (
     <div
@@ -352,12 +280,25 @@ function AwardTicket({ award, tilt, boardRef, dim, resetKey, nextZ, onMoved }: T
       style={{
         zIndex: z,
         touchAction: "pan-y",
-        transform: `translate(${pos.x}px, ${pos.y}px) rotate(${dragging ? 0 : tilt}deg) scale(${dragging ? 1.04 : dim ? 0.96 : 1})`,
-        opacity: dim ? 0.3 : 1,
-        transition: dragging ? "none" : `transform 800ms ${EASE}, opacity 400ms ease`,
+        transform: `translate(${pos.x}px, ${pos.y}px) rotate(${dragging ? 0 : tilt}deg) scale(${dragging ? 1.04 : 1})`,
+        transition: dragging ? "none" : `transform 800ms ${EASE}`,
         cursor: undefined,
       }}
     >
+      <div
+        ref={swingRef}
+        className="relative h-full"
+        style={{ transformOrigin: "50% -36px" }}
+      >
+        {/* string and nail: the ticket swings from the nail, so these swing with it */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-9 left-1/2 h-9 w-[2px] -translate-x-1/2 rounded-full bg-[#C1362B]/70"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-[42px] left-1/2 h-[9px] w-[9px] -translate-x-1/2 rounded-full bg-[#171412]/80"
+        />
       <div
         ref={tiltRef}
         className="h-full"
@@ -473,6 +414,7 @@ function AwardTicket({ award, tilt, boardRef, dim, resetKey, nextZ, onMoved }: T
             )}
           </div>
         </div>
+      </div>
       </div>
     </div>
   );
