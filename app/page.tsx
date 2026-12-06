@@ -5,6 +5,7 @@ import { type WorkEntry } from "@/components/WorkCard";
 import WorksGallery from "@/components/WorksGallery";
 import ContactBoard from "@/components/ContactBoard";
 import Reveal from "@/components/Reveal";
+import PhotoCollage, { type CollagePhoto } from "@/components/PhotoCollage";
 import FloatingNav from "@/components/FloatingNav";
 import Squiggle from "@/components/Squiggle";
 
@@ -23,6 +24,44 @@ type WorkCategory = {
   label: string;
   entries: Omit<WorkEntry, "requestHref">[];
 };
+
+// The photos next to "Who am I". Type each caption between the quotes
+// (leave "" and no caption shows). Photos live in public/about/.
+const aboutPhotos: CollagePhoto[] = [
+  {
+    src: "/about/hike.jpg",
+    width: 900,
+    height: 675,
+    alt: "Two hikers sitting on top of a granite boulder under a bright blue sky",
+    caption: "",
+    column: 0,
+  },
+  {
+    src: "/about/strip.jpg",
+    width: 300,
+    height: 1141,
+    alt: "Black-and-white photo booth strip of two friends laughing",
+    caption: "",
+    column: 1,
+    displayWidth: "78%",
+  },
+  {
+    src: "/about/athenaeum.jpg",
+    width: 720,
+    height: 960,
+    alt: "Two students in Athenaeum aprons standing behind a table of desserts",
+    caption: "",
+    column: 0,
+  },
+  {
+    src: "/about/budapest.jpg",
+    width: 900,
+    height: 675,
+    alt: "Five friends on a boat at night in front of the lit-up Hungarian Parliament building",
+    caption: "",
+    column: 0,
+  },
+];
 
 const experience: ExperienceEntry[] = [
   {
@@ -254,23 +293,30 @@ export default function Home() {
 
       <section
         id="who-am-i"
-        className="flex flex-col justify-center border-t border-[#171412]/10  px-6 py-24 md:px-12"
+        className="border-t border-[#171412]/10 px-6 py-24 md:px-12"
       >
-        <Reveal variant="mask">
-          <h2 className="font-serif text-5xl text-[#171412] md:text-6xl">
-          Who am I
-        </h2>
-        </Reveal>
-        <Reveal delay={120}>
-        <p className="mt-6 max-w-[560px] font-sans text-base leading-relaxed text-[#171412]/65">
-          I was born and raised in Bangkok, Thailand, before moving to
-          California for college, where I started out as a Chemistry major
-          before switching allegiances to Economics and Data Science.
-          Outside of class, I&apos;m probably wrangling a cat I&apos;m
-          deeply allergic to, doing my daily Sudoku, or scavenging for a
-          new favorite restaurant.
-        </p>
-        </Reveal>
+        <div className="grid items-start gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-20">
+          <div className="flex flex-col lg:sticky lg:top-24">
+            <Reveal variant="mask">
+              <h2 className="font-serif text-5xl text-[#171412] md:text-6xl">
+                Who am I
+              </h2>
+            </Reveal>
+            <Reveal delay={120}>
+              <p className="mt-6 max-w-[560px] font-sans text-base leading-relaxed text-[#171412]/65">
+                I was born and raised in Bangkok, Thailand, before moving to
+                California for college, where I started out as a Chemistry major
+                before switching allegiances to Economics and Data Science.
+                Outside of class, I&apos;m probably wrangling a cat I&apos;m
+                deeply allergic to, doing my daily Sudoku, or scavenging for a
+                new favorite restaurant.
+              </p>
+            </Reveal>
+          </div>
+          <Reveal delay={200} className="w-full">
+            <PhotoCollage photos={aboutPhotos} />
+          </Reveal>
+        </div>
       </section>
 
       <section
