@@ -58,7 +58,7 @@ export default function Reveal({
 
   if (variant === "mask") {
     return (
-      <div ref={ref} className={`-mb-[0.3em] overflow-hidden pb-[0.3em] ${className}`}>
+      <div ref={ref} className={`-mb-6 overflow-hidden pb-6 ${className}`}>
         <div
           style={{
             transform: hidden ? "translateY(110%)" : "translateY(0)",

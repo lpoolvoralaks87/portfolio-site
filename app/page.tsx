@@ -1,12 +1,12 @@
-import Image from "next/image";
 import AboutHero from "@/components/AboutHero";
 import ExperienceList, { type ExperienceEntry } from "@/components/ExperienceList";
 import AwardBoard, { type AwardEntry } from "@/components/AwardBoard";
-import WorkCard, { type WorkEntry } from "@/components/WorkCard";
+import { type WorkEntry } from "@/components/WorkCard";
+import WorksGallery from "@/components/WorksGallery";
+import ContactBoard from "@/components/ContactBoard";
 import Reveal from "@/components/Reveal";
 import FloatingNav from "@/components/FloatingNav";
 import Squiggle from "@/components/Squiggle";
-import { EmailIcon, LinkedInIcon } from "@/components/ContactIcons";
 
 const REQUEST_ACCESS_EMAIL = "lpoolvoralaks87@cmc.edu";
 const LINKEDIN_URL = "https://www.linkedin.com/in/lalita-poolvoralaks-104139260/";
@@ -21,7 +21,7 @@ function requestAccessHref(title: string) {
 
 type WorkCategory = {
   label: string;
-  entries: WorkEntry[];
+  entries: Omit<WorkEntry, "requestHref">[];
 };
 
 const experience: ExperienceEntry[] = [
@@ -348,28 +348,15 @@ export default function Home() {
           Projects and papers I&apos;ve worked on.
         </p>
 
-        {works.map((category) => (
-          <div key={category.label} className="mt-16">
-            <div className="relative inline-block">
-              <h3 className="font-serif text-3xl text-[#171412] md:text-4xl">
-                {category.label}
-              </h3>
-              <Squiggle className="pointer-events-none absolute -bottom-3 left-0 w-full" />
-            </div>
-
-            <div className="mt-12 grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
-              {category.entries.map((work, i) => (
-                <Reveal key={work.title} delay={(i % 4) * 90}>
-                  <WorkCard
-                    work={work}
-                    index={i}
-                    requestHref={requestAccessHref(work.title)}
-                  />
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        ))}
+        <WorksGallery
+          categories={works.map((category) => ({
+            label: category.label,
+            entries: category.entries.map((work) => ({
+              ...work,
+              requestHref: requestAccessHref(work.title),
+            })),
+          }))}
+        />
       </section>
 
       <section
@@ -386,43 +373,7 @@ export default function Home() {
           Say hello! Always happy to chat
         </p>
 
-        <div className="mt-8 flex flex-wrap items-center gap-4">
-          {[
-            {
-              label: "Email Lalita",
-              href: `mailto:${REQUEST_ACCESS_EMAIL}`,
-              Icon: EmailIcon,
-              external: false,
-            },
-            {
-              label: "Lalita on LinkedIn",
-              href: LINKEDIN_URL,
-              Icon: LinkedInIcon,
-              external: true,
-            },
-          ].map(({ label, href, Icon, external }) => (
-            <a
-              key={label}
-              href={href}
-              aria-label={label}
-              title={label}
-              {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-              className="group relative flex h-20 w-28 items-center justify-center text-[#171412] outline-none transition-transform duration-300 hover:-rotate-3 focus-visible:-rotate-3"
-            >
-              {/* red crayon circle that draws itself around the icon on hover */}
-              <Image
-                src="/ring-red.png"
-                alt=""
-                width={300}
-                height={200}
-                unoptimized
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 h-full w-full select-none opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
-              />
-              <Icon className="relative h-9 w-9" />
-            </a>
-          ))}
-        </div>
+        <ContactBoard email={REQUEST_ACCESS_EMAIL} linkedin={LINKEDIN_URL} />
       </section>
     </main>
   );
