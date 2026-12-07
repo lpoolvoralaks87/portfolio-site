@@ -25,41 +25,37 @@ type WorkCategory = {
   entries: Omit<WorkEntry, "requestHref">[];
 };
 
-// The photos next to "Who am I". Type each caption between the quotes
-// (leave "" and no caption shows). Photos live in public/about/.
+// The photos next to "Who am I" (a scrapbook you can click to enlarge).
+// Type each caption between the quotes; it shows when a photo is opened
+// (leave "" for none). Photos live in public/about/.
 const aboutPhotos: CollagePhoto[] = [
   {
     src: "/about/hike.jpg",
     width: 900,
     height: 675,
     alt: "Two hikers sitting on top of a granite boulder under a bright blue sky",
-    caption: "",
-    column: 0,
+    caption: "Fun fact: I've hiked two trails in flip-flops",
   },
   {
     src: "/about/strip.jpg",
     width: 300,
     height: 1141,
     alt: "Black-and-white photo booth strip of two friends laughing",
-    caption: "",
-    column: 1,
-    displayWidth: "78%",
+    caption: "I love all sorts of photography and film noirs",
   },
   {
     src: "/about/athenaeum.jpg",
     width: 720,
     height: 960,
     alt: "Two students in Athenaeum aprons standing behind a table of desserts",
-    caption: "",
-    column: 0,
+    caption: "ath tea: the best on-campus job!",
   },
   {
     src: "/about/budapest.jpg",
     width: 900,
     height: 675,
     alt: "Five friends on a boat at night in front of the lit-up Hungarian Parliament building",
-    caption: "",
-    column: 0,
+    caption: "my favorite city visited during study abroad",
   },
 ];
 
@@ -295,8 +291,8 @@ export default function Home() {
         id="who-am-i"
         className="border-t border-[#171412]/10 px-6 py-24 md:px-12"
       >
-        <div className="grid items-start gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-20">
-          <div className="flex flex-col lg:sticky lg:top-24">
+        <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-20">
+          <div className="flex flex-col">
             <Reveal variant="mask">
               <h2 className="font-serif text-5xl text-[#171412] md:text-6xl">
                 Who am I
