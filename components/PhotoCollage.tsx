@@ -48,7 +48,7 @@ export default function PhotoCollage({ photos }: { photos: CollagePhoto[] }) {
 
   return (
     <>
-      <div className="relative mx-auto aspect-[520/570] w-full max-w-[520px] lg:ml-auto lg:mr-10">
+      <div className="relative mx-auto aspect-[520/570] w-full max-w-[520px]">
         {photos.map((photo, i) => {
           const l = LAYOUT[i % LAYOUT.length];
           return (

@@ -291,7 +291,7 @@ export default function Home() {
         id="who-am-i"
         className="border-t border-[#171412]/10 px-6 py-24 md:px-12"
       >
-        <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-20">
+        <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] lg:gap-8">
           <div className="flex flex-col">
             <Reveal variant="mask">
               <h2 className="font-serif text-5xl text-[#171412] md:text-6xl">
