@@ -48,7 +48,7 @@ export default function PhotoCollage({ photos }: { photos: CollagePhoto[] }) {
 
   return (
     <>
-      <div className="relative mx-auto aspect-[520/570] w-full max-w-[520px] lg:ml-auto lg:mr-0">
+      <div className="relative mx-auto aspect-[520/570] w-full max-w-[520px] lg:ml-auto lg:mr-10">
         {photos.map((photo, i) => {
           const l = LAYOUT[i % LAYOUT.length];
           return (
@@ -87,6 +87,14 @@ export default function PhotoCollage({ photos }: { photos: CollagePhoto[] }) {
                   sizes="(min-width: 1024px) 300px, 60vw"
                   className="block h-auto w-full border border-[#171412]/10"
                 />
+                {photo.caption && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-1.5 bottom-2 flex items-end bg-gradient-to-t from-[#171412]/85 via-[#171412]/55 to-transparent px-2 pb-2 pt-10 font-mono text-[8px] uppercase leading-snug tracking-[0.08em] text-[#fbf9f5] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 sm:inset-x-2 sm:bottom-3 sm:text-[10px] sm:tracking-[0.1em]"
+                  >
+                    {photo.caption}
+                  </span>
+                )}
               </span>
             </button>
           );
