@@ -188,10 +188,7 @@ function Lightbox({ work, position, total, onClose, onPrev, onNext }: LightboxPr
         </div>
 
         <div key={work.title} className="lightbox-text mt-8 flex flex-col md:mt-2">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#C1362B]">
-            {work.kind} · {work.meta}
-          </p>
-          <h4 className="mt-3 font-serif text-3xl leading-[1.1] text-[#171412] md:text-4xl">
+          <h4 className="font-serif text-3xl leading-[1.1] text-[#171412] md:text-4xl">
             {work.title}
           </h4>
           <p className="mt-5 font-sans text-[15px] leading-relaxed text-[#171412]/75">

@@ -88,10 +88,7 @@ export default function WorkCard({ work, index, onOpen }: WorkCardProps) {
             </span>
           </span>
 
-          <span className="mt-4 block font-mono text-[11px] uppercase tracking-[0.08em] text-[#171412]/45">
-            {work.kind} · {work.meta}
-          </span>
-          <span className="mt-1 block font-serif text-xl leading-snug text-[#171412]">
+          <span className="mt-4 block font-serif text-xl leading-snug text-[#171412]">
             {work.title}
           </span>
 
